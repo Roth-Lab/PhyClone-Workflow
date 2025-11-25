@@ -1,5 +1,17 @@
 channels:
+  - numba
   - conda-forge
   - bioconda
 dependencies:
-  - pyclone-vi
+  - python>=3.12
+  - numba::llvmlite
+  - numpy>=1.26.4
+  - numba>=0.61.2
+  - click>=8.0
+  - scipy
+  - pandas>=2.2.2
+  - h5py
+  - threadpoolctl>=3.6.0
+  - pip
+  - pip:
+      - "git+ssh://git@github.com/Roth-Lab/pyclone-vi.git@speed_dev"
