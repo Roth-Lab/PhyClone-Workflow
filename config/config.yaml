@@ -1,6 +1,6 @@
 input_file: "resources/tracerx.tsv"
 
-experiment_name: "test_run"
+out_directory: "results/test_run"
 
 pyclone-vi:
   num_clusters: 100
@@ -31,7 +31,6 @@ phyclone:
     outlier_prob: 0.0001
     assign_loss_prob: true
     high_loss_prob: 0.4
-    low_loss_prob: 0.0001
   output_options:
     map:
       make_map_tree: true

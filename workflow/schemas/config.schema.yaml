@@ -6,10 +6,10 @@ properties:
     type: string
     description: PyClone-VI formatted input data file
     minLength: 1
-  experiment_name:
+  out_directory:
     type: string
     minLength: 1
-    description: Name for the experiment (will form the experiment root folder, e.g. results/<experiment_name>)
+    description: Path to the desired output directory
   pyclone-vi:
     type: object
     description: PyClone-VI run parameters
@@ -109,6 +109,7 @@ properties:
             type: number
             default: 0.0001
             minimum: 0.0
+            maximum: 1.0
           assign_loss_prob:
             type: boolean
             default: true
@@ -116,10 +117,7 @@ properties:
             type: number
             default: 0.4
             minimum: 0.0
-          low_loss_prob:
-            type: number
-            default: 0.0001
-            minimum: 0.0
+            maximum: 1.0
       output_options:
         type: object
         description: PhyClone posterior estimation options
@@ -147,7 +145,8 @@ properties:
               consensus_threshold:
                 type: number
                 default: 0.5
-                minimum: 0.0
+                minimum: 0.01
+                maximum: 1.0
           topology_report:
             type: object
             properties:
@@ -164,6 +163,6 @@ properties:
 
 required:
   - input_file
-  - experiment_name
+  - out_directory
   - pyclone-vi
   - phyclone

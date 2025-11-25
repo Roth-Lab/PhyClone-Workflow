@@ -1,5 +1,4 @@
 from pathlib import Path
-import re
 
 
 class ConfigManager(object):
@@ -14,20 +13,12 @@ class ConfigManager(object):
 
     def __init__(self, config):
         self.config = config
-        sanitised_exp_name = self.sanitise_expname(config["experiment_name"])
-        self.out_dir = Path("results").joinpath(sanitised_exp_name)
+        self.out_dir = Path("<results>")
         self.log_dir = self.out_dir.joinpath("logs")
         self.benchmarks_dir = self.out_dir.joinpath("benchmarks")
         self.out_dir = self.out_dir.joinpath("pipeline_outputs")
         self.input_dir = self.out_dir.joinpath("input")
         self.snakefile_logdir = self.log_dir.joinpath("main_snakefile_logs")
-
-    @staticmethod
-    def sanitise_expname(raw_experiment_name):
-        sanitised_exp_name = re.sub(r'[<>:"/\\|?*]', '', raw_experiment_name)
-        sanitised_exp_name = sanitised_exp_name.strip()
-        sanitised_exp_name = sanitised_exp_name.replace(' ', '_')
-        return sanitised_exp_name
 
     def get_program_config(self, prog):
         return self.config.get(prog, {})
@@ -87,14 +78,20 @@ class PhyCloneFileManager(ProgFileManager):
         "map_opts",
         "consensus_opts",
         "topology_report_opts",
+        "sample_prev_table",
+        "map_sample_prev_table",
+        "consensus_sample_prev_table",
+        "map_tree_plot",
+        "consensus_tree_plot"
     )
 
     def __init__(self, config_mgr, prog_name):
         super().__init__(config_mgr, prog_name)
 
-        self.trace_file = self.get_output_file_path("trace.pkl.gz")
+        self.trace_file = self.get_output_file_path("trace.h5")
         self.tree_newick_file = "tree.nwk"
         self.table_file = "results_table.tsv.gz"
+        self.sample_prev_table = "sample_prevalence_table.tsv.gz"
         map_folder = "MAP"
         consensus_folder = "Consensus"
         topology_report_folder = "Topology_Report"
@@ -104,9 +101,13 @@ class PhyCloneFileManager(ProgFileManager):
 
         self.map_newick = self.get_phyclone_result_filepath(map_folder, self.tree_newick_file)
         self.map_table = self.get_phyclone_result_filepath(map_folder, self.table_file)
+        self.map_sample_prev_table = self.get_phyclone_result_filepath(map_folder,self.sample_prev_table)
+        self.map_tree_plot = self.get_phyclone_result_filepath(map_folder, "map_tree.svg")
 
         self.consensus_newick = self.get_phyclone_result_filepath(consensus_folder, self.tree_newick_file)
         self.consensus_table = self.get_phyclone_result_filepath(consensus_folder, self.table_file)
+        self.consensus_sample_prev_table = self.get_phyclone_result_filepath(consensus_folder,self.sample_prev_table)
+        self.consensus_tree_plot = self.get_phyclone_result_filepath(consensus_folder,"consensus_tree.svg")
 
         self.run_stats_file = self.get_output_file_path("run_stats.txt")
 
@@ -140,7 +141,6 @@ class PhyCloneFileManager(ProgFileManager):
             if outlier_modelling_options.get("assign_loss_prob", True):
                 outlier_opts += " --assign-loss-prob"
                 outlier_opts += " --high-loss-prob {}".format(outlier_modelling_options.get("high_loss_prob", 0.4))
-                outlier_opts += " --low-loss-prob {}".format(outlier_modelling_options.get("low_loss_prob", 0.0001))
             return outlier_opts
 
     def get_phyclone_outputs(self):
@@ -153,10 +153,14 @@ class PhyCloneFileManager(ProgFileManager):
                 if options["make_map_tree"]:
                     output_files.append(self.map_newick)
                     output_files.append(self.map_table)
+                    output_files.append(self.map_sample_prev_table)
+                    output_files.append(self.map_tree_plot)
             elif output_type == "consensus":
                 if options["make_consensus_tree"]:
                     output_files.append(self.consensus_newick)
                     output_files.append(self.consensus_table)
+                    output_files.append(self.consensus_sample_prev_table)
+                    output_files.append(self.consensus_tree_plot)
             elif output_type == "topology_report":
                 if options["make_topology_report"]:
                     output_files.append(self.topology_report)

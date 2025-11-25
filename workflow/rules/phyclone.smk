@@ -1,3 +1,4 @@
+from snakemake.io import report
 
 rule run_phyclone:
     input:
@@ -26,8 +27,7 @@ rule run_phyclone:
     benchmark:
         phyc_file_mgr.prog_benchmarks_dir.joinpath("run_phyclone.benchmark.txt")
     log:
-        stdout=phyc_file_mgr.prog_log_dir.joinpath("run_phyclone.stdout.log"),
-        stderr=phyc_file_mgr.prog_log_dir.joinpath("run_phyclone.stderr.log"),
+        phyc_file_mgr.prog_log_dir.joinpath("run_phyclone.log"),
     conda:
         "../envs/phyclone.yaml"
     threads: phyc_file_mgr.prog_config.get("num_chains", 1)
@@ -35,7 +35,7 @@ rule run_phyclone:
         "PhyClone-Run"
     shell:
         """
-        phyclone run \
+        (phyclone run \
         -i {input.data_file} \
         --cluster-file {input.clusters_file} \
         --out-file {output.trace} \
@@ -51,7 +51,7 @@ rule run_phyclone:
         --num-particles {params.num_particles} \
         --precision {params.precision} \
         --concentration-value {params.concentration_value} \
-        {params.time} > {log.stdout} 2> {log.stderr}
+        {params.time}) >{log} 2>&1
         """
 
 
@@ -71,11 +71,16 @@ rule write_map_results_phyclone:
             subcategory="Trees",
             labels={"Estimate": "MAP", "Type": "Newick tree"},
         ),
+        sample_prevalence_table=report(
+            phyc_file_mgr.map_sample_prev_table,
+            category="PhyClone",
+            subcategory="Trees",
+            labels={"Estimate": "MAP", "Type": "Sample prevalence table"},
+            ),
     benchmark:
         phyc_file_mgr.prog_benchmarks_dir.joinpath("write_map_results_phyclone.benchmark.txt")
     log:
-        stdout=phyc_file_mgr.prog_log_dir.joinpath("write_map_results_phyclone.stdout.log"),
-        stderr=phyc_file_mgr.prog_log_dir.joinpath("write_map_results_phyclone.stderr.log"),
+        phyc_file_mgr.prog_log_dir.joinpath("write_map_results_phyclone.log")
     conda:
         "../envs/phyclone.yaml"
     params:
@@ -84,10 +89,11 @@ rule write_map_results_phyclone:
         "PhyClone-Write-Output"
     shell:
         """
-        phyclone map -i {input.trace} \
+        (phyclone map -i {input.trace} \
         -o {output.results_table} \
         -t {output.newick_file} \
-        --map-type {params.map_type} > {log.stdout} 2> {log.stderr}
+        -s {output.sample_prevalence_table} \
+        --map-type {params.map_type}) >{log} 2>&1
         """
 
 
@@ -107,11 +113,16 @@ rule write_consensus_results_phyclone:
             subcategory="Trees",
             labels={"Estimate": "Consensus", "Type": "Newick tree"},
         ),
+        sample_prevalence_table=report(
+            phyc_file_mgr.consensus_sample_prev_table,
+            category="PhyClone",
+            subcategory="Trees",
+            labels={"Estimate": "Consensus", "Type": "Sample prevalence table"},
+            ),
     benchmark:
         phyc_file_mgr.prog_benchmarks_dir.joinpath("write_consensus_results_phyclone.benchmark.txt")
     log:
-        stdout=phyc_file_mgr.prog_log_dir.joinpath("write_consensus_results_phyclone.stdout.log"),
-        stderr=phyc_file_mgr.prog_log_dir.joinpath("write_consensus_results_phyclone.stderr.log"),
+        phyc_file_mgr.prog_log_dir.joinpath("write_consensus_results_phyclone.log"),
     params:
         consensus_threshold=phyc_file_mgr.output_props.get("consensus", {}).get('consensus_threshold', 0.5),
         weight_type=phyc_file_mgr.output_props.get("consensus", {}).get('weight_type', "joint-likelihood"),
@@ -121,12 +132,47 @@ rule write_consensus_results_phyclone:
         "PhyClone-Write-Output"
     shell:
         """
-        phyclone consensus -i {input.trace} \
+        (phyclone consensus -i {input.trace} \
         -o {output.results_table} \
         -t {output.newick_file} \
+        -s {output.sample_prevalence_table} \
         --consensus-threshold {params.consensus_threshold} \
-        --weight-type {params.weight_type} > {log.stdout} 2> {log.stderr}
+        --weight-type {params.weight_type}) >{log} 2>&1
         """
+
+
+rule plot_map_tree:
+    input:
+        newick=phyc_file_mgr.map_newick,
+        results_table=phyc_file_mgr.map_table,
+    output:
+        tree_plot=report(
+            phyc_file_mgr.map_tree_plot,
+            category="PhyClone",
+            subcategory="Tree Plots",
+            labels={"Estimate": "MAP", "Type": "Tree plot"},
+            ),
+    log:
+        phyc_file_mgr.prog_log_dir.joinpath("plot_map_tree.log"),
+    conda:
+        "../envs/plot.yaml"
+    script:
+        """../scripts/plot_phyclone_tree.py"""
+
+
+use rule plot_map_tree as plot_consensus_tree with:
+    input:
+        newick=phyc_file_mgr.consensus_newick,
+        results_table=phyc_file_mgr.map_table,
+    output:
+        tree_plot=report(
+            phyc_file_mgr.consensus_tree_plot,
+            category="PhyClone",
+            subcategory="Tree Plots",
+            labels={"Estimate": "Consensus", "Type": "Tree plot"},
+            ),
+    log:
+        phyc_file_mgr.prog_log_dir.joinpath("plot_consensus_tree.log"),
 
 
 rule get_phyclone_version:
@@ -168,8 +214,7 @@ if phyc_file_mgr.make_topology_archive:
         benchmark:
             phyc_file_mgr.prog_benchmarks_dir.joinpath("write_phyclone_topology_archive_and_report.benchmark.txt")
         log:
-            stdout=phyc_file_mgr.prog_log_dir.joinpath("write_phyclone_topology_archive_and_report.stdout.log"),
-            stderr=phyc_file_mgr.prog_log_dir.joinpath("write_phyclone_topology_archive_and_report.stderr.log"),
+            phyc_file_mgr.prog_log_dir.joinpath("write_phyclone_topology_archive_and_report.log"),
         params:
             top_trees=phyc_file_mgr.get_num_trees_in_topology_archive(),
         conda:
@@ -178,10 +223,10 @@ if phyc_file_mgr.make_topology_archive:
             "PhyClone-Write-Output"
         shell:
             """
-            phyclone topology-report -i {input.trace} \
+            (phyclone topology-report -i {input.trace} \
             -o {output.report} \
             -t {output.archive} \
-            {params.top_trees} > {log.stdout} 2> {log.stderr}
+            {params.top_trees}) >{log} 2>&1
             """
 
 else:
@@ -199,11 +244,10 @@ else:
         benchmark:
             phyc_file_mgr.prog_benchmarks_dir.joinpath("write_phyclone_topology_report.benchmark.txt")
         log:
-            stdout=phyc_file_mgr.prog_log_dir.joinpath("write_phyclone_topology_report.stdout.log"),
-            stderr=phyc_file_mgr.prog_log_dir.joinpath("write_phyclone_topology_report.stderr.log"),
+            phyc_file_mgr.prog_log_dir.joinpath("write_phyclone_topology_report.log"),
         conda:
             "../envs/phyclone.yaml"
         group:
             "PhyClone-Write-Output"
         shell:
-            """phyclone topology-report -i {input.trace} -o {output.report} > {log.stdout} 2> {log.stderr}"""
+            """(phyclone topology-report -i {input.trace} -o {output.report}) >{log} 2>&1 """
