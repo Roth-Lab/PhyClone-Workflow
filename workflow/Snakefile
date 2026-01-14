@@ -2,7 +2,7 @@ from snakemake.io import report, expand
 from snakemake.ioutils import branch
 from snakemake.utils import min_version, validate
 
-min_version("9.0")
+min_version("9.4")
 
 validate(config, "schemas/config.schema.yaml")
 
@@ -23,8 +23,8 @@ rule all:
         phyc_file_mgr.version_file,
         pyvi_file_mgr.version_file,
         expand(phyc_file_mgr.get_phyclone_out_file_list(), output_type=phyc_file_mgr.phyclone_output_types),
-        branch(phyc_file_mgr.make_topology_report, then=phyc_file_mgr.topology_report),
-
+        branch(phyc_file_mgr.make_topology_report, then=phyc_file_mgr.topology_report, otherwise=[]),
+        branch(phyc_file_mgr.make_topology_archive, then=phyc_file_mgr.topology_archive, otherwise=[]),
 
 
 rule correct_input:
