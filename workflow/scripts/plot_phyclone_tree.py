@@ -16,7 +16,7 @@ def draw_tree(t, filename):
     draw_graph.draw(filename, prog="dot")
 
 
-def scikit_tree_to_networkx(skbio_tree, clone_sizes, clone_colour_dict):
+def scikit_tree_to_networkx(skbio_tree, clone_sizes, clone_colour_dict, outlier_name="-1"):
     nx_graph = nx.DiGraph()
 
     grey_to_use = "#696969"
@@ -54,6 +54,19 @@ def scikit_tree_to_networkx(skbio_tree, clone_sizes, clone_colour_dict):
                 "penwidth": 3,
             }
             nx_graph.nodes[node_name].update(node_attr_dict)
+
+    if outlier_name in clone_colour_dict:
+        nx_graph.add_node(outlier_name)
+        node_colour = clone_colour_dict[outlier_name]
+        fillcolor = node_colour + '1A'
+        node_attr_dict = {
+            "label": "{}\nNum SNV: {}".format(outlier_name, clone_sizes[outlier_name]),
+            "color": node_colour,
+            "fillcolor": fillcolor,
+            "style": "filled, dashed",
+            "penwidth": 3,
+        }
+        nx_graph.nodes[outlier_name].update(node_attr_dict)
 
     return nx_graph
 
