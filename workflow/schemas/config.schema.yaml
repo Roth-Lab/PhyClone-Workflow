@@ -26,11 +26,11 @@ properties:
         minimum: 5
       density:
         type: string
-        default: binomial
+        default: beta-binomial
         enum: [binomial, beta-binomial]
       restarts:
         type: integer
-        default: 100
+        default: 200
         minimum: 1
       num_grid_points:
         type: integer
@@ -47,13 +47,14 @@ properties:
       mix_weight_prior:
         type: number
         minimum: 1.0
-        default: 100.0
+        default: 1000.0
       seed:
         type: [integer, 'null']
         default: 'null'
         minimum: 0
       max_iters:
         type: integer
+        minimum: 1
         default: 10000
       precision:
         type: number
@@ -89,7 +90,7 @@ properties:
         minimum: 1
       num_particles:
         type: integer
-        default: 100
+        default: 200
         minimum: 1
       grid_size:
         type: integer
