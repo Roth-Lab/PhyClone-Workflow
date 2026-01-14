@@ -11,12 +11,17 @@ class ConfigManager(object):
         self.out_dir = self.out_dir.joinpath("pipeline_outputs")
         self.input_dir = self.out_dir.joinpath("input")
         self.snakefile_logdir = self.log_dir.joinpath("main_snakefile_logs")
+        self.prev_clustering = config.get("previous_clustering", None)
 
     def get_program_config(self, prog):
         return self.config.get(prog, {})
 
     def get_prog_out_dir(self, prog):
         return self.out_dir.joinpath(prog)
+
+    @property
+    def use_previous_clustering(self):
+        return self.prev_clustering is not None
 
 
 class ProgFileManager(object):

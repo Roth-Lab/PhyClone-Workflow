@@ -1,11 +1,13 @@
 from snakemake.io import report
+from snakemake.ioutils import branch
 
-# from workflow.Snakefile import phyc_file_mgr
 
 rule run_phyclone:
     input:
         data_file=rules.correct_input.output.corrected,
-        clusters_file=rules.write_results_pyclone_vi.output.clusters_file,
+        clusters_file=branch(config_manager.use_previous_clustering,
+            then=config_manager.prev_clustering,
+            otherwise=rules.write_results_pyclone_vi.output.clusters_file,)
     output:
         trace=phyc_file_mgr.trace_file,
     params:
@@ -159,21 +161,6 @@ rule plot_phyclone_tree:
         "../envs/plot.yaml"
     script:
         """../scripts/plot_phyclone_tree.py"""
-
-
-# use rule plot_map_tree as plot_consensus_tree with:
-#     input:
-#         newick=phyc_file_mgr.consensus_newick,
-#         results_table=phyc_file_mgr.consensus_table,
-#     output:
-#         tree_plot=report(
-#             phyc_file_mgr.consensus_tree_plot,
-#             category="PhyClone",
-#             subcategory="Tree Plots",
-#             labels={"Estimate": "Consensus", "Type": "Tree plot"},
-#             ),
-    # log:
-    #     phyc_file_mgr.prog_log_dir.joinpath("plot_consensus_tree.log"),
 
 
 rule get_phyclone_version:

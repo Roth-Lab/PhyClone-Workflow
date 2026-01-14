@@ -2,6 +2,10 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 description: Snakemake configuration file for PhyClone-Workflow
 type: object
 properties:
+  previous_clustering:
+    type: string
+    description: Previously created variant clustering, must match the PhyClone cluster file format
+    minLength: 1
   input_file:
     type: string
     description: PyClone-VI formatted input data file
@@ -164,5 +168,9 @@ properties:
 required:
   - input_file
   - out_directory
-  - pyclone-vi
   - phyclone
+anyOf:
+  - required:
+      - previous_clustering
+  - required:
+      - pyclone-vi
