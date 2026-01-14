@@ -93,4 +93,8 @@ if __name__ == "__main__":
     sys.stdout = open(snakemake.log[0], "w")
     sys.stderr = sys.stdout
 
-    main(snakemake.input["newick"], snakemake.input["results_table"], snakemake.output["tree_plot"],)
+    main(
+        snakemake.input["newick"],
+        snakemake.input["results_table"],
+        snakemake.output["tree_plot"],
+    )

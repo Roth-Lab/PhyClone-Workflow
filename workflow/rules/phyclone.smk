@@ -5,9 +5,11 @@ from snakemake.ioutils import branch
 rule run_phyclone:
     input:
         data_file=rules.correct_input.output.corrected,
-        clusters_file=branch(config_manager.use_previous_clustering,
+        clusters_file=branch(
+            config_manager.use_previous_clustering,
             then=config_manager.prev_clustering,
-            otherwise=rules.write_results_pyclone_vi.output.clusters_file,)
+            otherwise=rules.write_results_pyclone_vi.output.clusters_file,
+        ),
     output:
         trace=phyc_file_mgr.trace_file,
     params:
@@ -75,15 +77,15 @@ rule write_map_results_phyclone:
             category="PhyClone",
             subcategory="Trees",
             labels={"Estimate": "{output_type}", "Type": "Sample prevalence table"},
-            ),
+        ),
     benchmark:
         phyc_file_mgr.prog_benchmarks_dir.joinpath("write_{output_type}_results_phyclone.benchmark.txt")
     log:
-        phyc_file_mgr.prog_log_dir.joinpath("write_{output_type}_results_phyclone.log")
+        phyc_file_mgr.prog_log_dir.joinpath("write_{output_type}_results_phyclone.log"),
     conda:
         "../envs/phyclone.yaml"
     wildcard_constraints:
-        output_type=phyc_file_mgr.map_name
+        output_type=phyc_file_mgr.map_name,
     params:
         map_type=phyc_file_mgr.output_props.get("map", {}).get("map_type", "joint-likelihood"),
     group:
@@ -119,13 +121,13 @@ rule write_consensus_results_phyclone:
             category="PhyClone",
             subcategory="Trees",
             labels={"Estimate": "{output_type}", "Type": "Sample prevalence table"},
-            ),
+        ),
     benchmark:
         phyc_file_mgr.prog_benchmarks_dir.joinpath("write_{output_type}_results_phyclone.benchmark.txt")
     log:
         phyc_file_mgr.prog_log_dir.joinpath("write_{output_type}_results_phyclone.log"),
     wildcard_constraints:
-        output_type=phyc_file_mgr.consensus_name
+        output_type=phyc_file_mgr.consensus_name,
     params:
         consensus_threshold=phyc_file_mgr.output_props.get("consensus", {}).get('consensus_threshold', 0.5),
         weight_type=phyc_file_mgr.output_props.get("consensus", {}).get('weight_type', "joint-likelihood"),
@@ -154,7 +156,7 @@ rule plot_phyclone_tree:
             category="PhyClone",
             subcategory="Tree Plots",
             labels={"Estimate": "{output_type}", "Type": "Tree plot"},
-            ),
+        ),
     log:
         phyc_file_mgr.prog_log_dir.joinpath("plot_{output_type}_tree.log"),
     conda:

@@ -7,7 +7,7 @@ rule run_pyclone_vi:
     benchmark:
         pyvi_file_mgr.prog_benchmarks_dir.joinpath("run_pyclone_vi.benchmark.txt")
     log:
-        pyvi_file_mgr.prog_log_dir.joinpath("run_pyclone_vi.log")
+        pyvi_file_mgr.prog_log_dir.joinpath("run_pyclone_vi.log"),
     conda:
         "../envs/pyclone-vi.yaml"
     threads: pyvi_file_mgr.prog_config.get("num_threads", 1)
@@ -53,7 +53,7 @@ rule write_results_pyclone_vi:
     benchmark:
         pyvi_file_mgr.prog_benchmarks_dir.joinpath("write_results_pyclone_vi.benchmark.txt")
     log:
-        pyvi_file_mgr.prog_log_dir.joinpath("write_results_pyclone_vi.log")
+        pyvi_file_mgr.prog_log_dir.joinpath("write_results_pyclone_vi.log"),
     conda:
         "../envs/pyclone-vi.yaml"
     group:
