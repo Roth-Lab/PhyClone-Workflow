@@ -9,9 +9,9 @@ import colorcet
 def draw_tree(t, filename):
     draw_graph = nx.nx_agraph.to_agraph(t)
 
-    draw_graph.graph_attr['bgcolor'] = "transparent"
-    draw_graph.graph_attr['fontname'] = 'Nimbus Sans'
-    draw_graph.node_attr['fontname'] = 'Nimbus Sans'
+    draw_graph.graph_attr["bgcolor"] = "transparent"
+    draw_graph.graph_attr["fontname"] = "Nimbus Sans"
+    draw_graph.node_attr["fontname"] = "Nimbus Sans"
 
     draw_graph.draw(filename, prog="dot")
 
@@ -20,6 +20,7 @@ def scikit_tree_to_networkx(skbio_tree, clone_sizes, clone_colour_dict, outlier_
     nx_graph = nx.DiGraph()
 
     grey_to_use = "#696969"
+    node_label_template = "{}\nNum SNV: {}"
 
     for node in skbio_tree.traverse():
 
@@ -30,14 +31,13 @@ def scikit_tree_to_networkx(skbio_tree, clone_sizes, clone_colour_dict, outlier_
 
         for child in node.children:
             child_name = child.name
-
-            nx_graph.add_edge(node_name, child_name, length=child.length)
+            nx_graph.add_edge(node_name, child_name)
 
         if node_name in clone_sizes:
             node_colour = clone_colour_dict[node_name]
-            fillcolor = node_colour + '1A'
+            fillcolor = node_colour + "1A"
             node_attr_dict = {
-                "label": "{}\nNum SNV: {}".format(node_name, clone_sizes[node_name]),
+                "label": node_label_template.format(node_name, clone_sizes[node_name]),
                 "color": node_colour,
                 "fillcolor": fillcolor,
                 "style": "filled",
@@ -46,7 +46,7 @@ def scikit_tree_to_networkx(skbio_tree, clone_sizes, clone_colour_dict, outlier_
             nx_graph.nodes[node_name].update(node_attr_dict)
         else:
             node_colour = grey_to_use
-            fillcolor = node_colour + '1A'
+            fillcolor = node_colour + "1A"
             node_attr_dict = {
                 "color": node_colour,
                 "fillcolor": fillcolor,
@@ -58,9 +58,9 @@ def scikit_tree_to_networkx(skbio_tree, clone_sizes, clone_colour_dict, outlier_
     if outlier_name in clone_colour_dict:
         nx_graph.add_node(outlier_name)
         node_colour = clone_colour_dict[outlier_name]
-        fillcolor = node_colour + '1A'
+        fillcolor = node_colour + "1A"
         node_attr_dict = {
-            "label": "{}\nNum SNV: {}".format(outlier_name, clone_sizes[outlier_name]),
+            "label": node_label_template.format(outlier_name, clone_sizes[outlier_name]),
             "color": node_colour,
             "fillcolor": fillcolor,
             "style": "filled, dashed",
