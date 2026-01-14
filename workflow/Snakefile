@@ -17,8 +17,8 @@ pyvi_file_mgr = PyCloneFileManager(config_manager, "pyclone-vi")
 phyc_file_mgr = PhyCloneFileManager(config_manager, "phyclone")
 
 
-pathvars:
-    results=config["out_directory"]
+# pathvars:
+#     results=config["out_directory"]
 
 
 

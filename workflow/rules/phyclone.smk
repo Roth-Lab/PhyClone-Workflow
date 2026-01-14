@@ -5,17 +5,12 @@ rule run_phyclone:
         data_file=rules.correct_input.output.corrected,
         clusters_file=rules.write_results_pyclone_vi.output.clusters_file,
     output:
-        trace=report(
-            phyc_file_mgr.trace_file,
-            category="PhyClone",
-            subcategory="Sample Trace",
-            labels={"Type": "PhyClone Sample Trace"},
-        ),
+        trace=phyc_file_mgr.trace_file,
     params:
-        b=phyc_file_mgr.prog_config["burnin"],
-        d=phyc_file_mgr.prog_config["density"],
-        n=phyc_file_mgr.prog_config["num_iters"],
-        p=phyc_file_mgr.prog_config["proposal"],
+        burnin=phyc_file_mgr.prog_config["burnin"],
+        density=phyc_file_mgr.prog_config["density"],
+        num_iters=phyc_file_mgr.prog_config["num_iters"],
+        proposal=phyc_file_mgr.prog_config["proposal"],
         print=phyc_file_mgr.prog_config["print_freq"],
         seed=phyc_file_mgr.get_seed(),
         time=phyc_file_mgr.prog_config.get("time", ""),
@@ -39,10 +34,10 @@ rule run_phyclone:
         -i {input.data_file} \
         --cluster-file {input.clusters_file} \
         --out-file {output.trace} \
-        --burnin {params.b} \
-        --density {params.d} \
-        --num-iters {params.n} \
-        --proposal {params.p} \
+        --burnin {params.burnin} \
+        --density {params.density} \
+        --num-iters {params.num_iters} \
+        --proposal {params.proposal} \
         {params.outlier_opts} \
         --grid-size {params.grid_size} \
         --print-freq {params.print} \
@@ -163,7 +158,7 @@ rule plot_map_tree:
 use rule plot_map_tree as plot_consensus_tree with:
     input:
         newick=phyc_file_mgr.consensus_newick,
-        results_table=phyc_file_mgr.map_table,
+        results_table=phyc_file_mgr.consensus_table,
     output:
         tree_plot=report(
             phyc_file_mgr.consensus_tree_plot,
@@ -205,12 +200,7 @@ if phyc_file_mgr.make_topology_archive:
                 subcategory="Trees",
                 labels={"Estimate": "All Unique Topologies", "Type": "Topology Report Table"},
             ),
-            archive=report(
-                phyc_file_mgr.topology_archive,
-                category="PhyClone",
-                subcategory="Trees",
-                labels={"Estimate": "All Unique Topologies", "Type": "Sampled Topologies Archive"},
-            ),
+            archive=phyc_file_mgr.topology_archive,
         benchmark:
             phyc_file_mgr.prog_benchmarks_dir.joinpath("write_phyclone_topology_archive_and_report.benchmark.txt")
         log:

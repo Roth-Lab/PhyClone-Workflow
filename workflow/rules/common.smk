@@ -13,7 +13,8 @@ class ConfigManager(object):
 
     def __init__(self, config):
         self.config = config
-        self.out_dir = Path("<results>")
+        # self.out_dir = Path("<results>")
+        self.out_dir = Path(config["out_directory"])
         self.log_dir = self.out_dir.joinpath("logs")
         self.benchmarks_dir = self.out_dir.joinpath("benchmarks")
         self.out_dir = self.out_dir.joinpath("pipeline_outputs")
