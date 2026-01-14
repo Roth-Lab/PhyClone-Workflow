@@ -1,5 +1,7 @@
 from snakemake.io import report
 
+# from workflow.Snakefile import phyc_file_mgr
+
 rule run_phyclone:
     input:
         data_file=rules.correct_input.output.corrected,
@@ -55,29 +57,31 @@ rule write_map_results_phyclone:
         trace=rules.run_phyclone.output.trace,
     output:
         results_table=report(
-            phyc_file_mgr.map_table,
+            phyc_file_mgr.table_file,
             category="PhyClone",
             subcategory="Trees",
-            labels={"Estimate": "MAP", "Type": "Results table"},
+            labels={"Estimate": "{output_type}", "Type": "Results table"},
         ),
         newick_file=report(
-            phyc_file_mgr.map_newick,
+            phyc_file_mgr.tree_newick_file,
             category="PhyClone",
             subcategory="Trees",
-            labels={"Estimate": "MAP", "Type": "Newick tree"},
+            labels={"Estimate": "{output_type}", "Type": "Newick tree"},
         ),
         sample_prevalence_table=report(
-            phyc_file_mgr.map_sample_prev_table,
+            phyc_file_mgr.sample_prev_table,
             category="PhyClone",
             subcategory="Trees",
-            labels={"Estimate": "MAP", "Type": "Sample prevalence table"},
+            labels={"Estimate": "{output_type}", "Type": "Sample prevalence table"},
             ),
     benchmark:
-        phyc_file_mgr.prog_benchmarks_dir.joinpath("write_map_results_phyclone.benchmark.txt")
+        phyc_file_mgr.prog_benchmarks_dir.joinpath("write_{output_type}_results_phyclone.benchmark.txt")
     log:
-        phyc_file_mgr.prog_log_dir.joinpath("write_map_results_phyclone.log")
+        phyc_file_mgr.prog_log_dir.joinpath("write_{output_type}_results_phyclone.log")
     conda:
         "../envs/phyclone.yaml"
+    wildcard_constraints:
+        output_type=phyc_file_mgr.map_name
     params:
         map_type=phyc_file_mgr.output_props.get("map", {}).get("map_type", "joint-likelihood"),
     group:
@@ -97,27 +101,29 @@ rule write_consensus_results_phyclone:
         trace=rules.run_phyclone.output.trace,
     output:
         results_table=report(
-            phyc_file_mgr.consensus_table,
+            phyc_file_mgr.table_file,
             category="PhyClone",
             subcategory="Trees",
-            labels={"Estimate": "Consensus", "Type": "Results table"},
+            labels={"Estimate": "{output_type}", "Type": "Results table"},
         ),
         newick_file=report(
-            phyc_file_mgr.consensus_newick,
+            phyc_file_mgr.tree_newick_file,
             category="PhyClone",
             subcategory="Trees",
-            labels={"Estimate": "Consensus", "Type": "Newick tree"},
+            labels={"Estimate": "{output_type}", "Type": "Newick tree"},
         ),
         sample_prevalence_table=report(
-            phyc_file_mgr.consensus_sample_prev_table,
+            phyc_file_mgr.sample_prev_table,
             category="PhyClone",
             subcategory="Trees",
-            labels={"Estimate": "Consensus", "Type": "Sample prevalence table"},
+            labels={"Estimate": "{output_type}", "Type": "Sample prevalence table"},
             ),
     benchmark:
-        phyc_file_mgr.prog_benchmarks_dir.joinpath("write_consensus_results_phyclone.benchmark.txt")
+        phyc_file_mgr.prog_benchmarks_dir.joinpath("write_{output_type}_results_phyclone.benchmark.txt")
     log:
-        phyc_file_mgr.prog_log_dir.joinpath("write_consensus_results_phyclone.log"),
+        phyc_file_mgr.prog_log_dir.joinpath("write_{output_type}_results_phyclone.log"),
+    wildcard_constraints:
+        output_type=phyc_file_mgr.consensus_name
     params:
         consensus_threshold=phyc_file_mgr.output_props.get("consensus", {}).get('consensus_threshold', 0.5),
         weight_type=phyc_file_mgr.output_props.get("consensus", {}).get('weight_type', "joint-likelihood"),
@@ -136,38 +142,38 @@ rule write_consensus_results_phyclone:
         """
 
 
-rule plot_map_tree:
+rule plot_phyclone_tree:
     input:
-        newick=phyc_file_mgr.map_newick,
-        results_table=phyc_file_mgr.map_table,
+        newick=phyc_file_mgr.tree_newick_file,
+        results_table=phyc_file_mgr.table_file,
     output:
         tree_plot=report(
-            phyc_file_mgr.map_tree_plot,
+            phyc_file_mgr.phyclone_tree_plot,
             category="PhyClone",
             subcategory="Tree Plots",
-            labels={"Estimate": "MAP", "Type": "Tree plot"},
+            labels={"Estimate": "{output_type}", "Type": "Tree plot"},
             ),
     log:
-        phyc_file_mgr.prog_log_dir.joinpath("plot_map_tree.log"),
+        phyc_file_mgr.prog_log_dir.joinpath("plot_{output_type}_tree.log"),
     conda:
         "../envs/plot.yaml"
     script:
         """../scripts/plot_phyclone_tree.py"""
 
 
-use rule plot_map_tree as plot_consensus_tree with:
-    input:
-        newick=phyc_file_mgr.consensus_newick,
-        results_table=phyc_file_mgr.consensus_table,
-    output:
-        tree_plot=report(
-            phyc_file_mgr.consensus_tree_plot,
-            category="PhyClone",
-            subcategory="Tree Plots",
-            labels={"Estimate": "Consensus", "Type": "Tree plot"},
-            ),
-    log:
-        phyc_file_mgr.prog_log_dir.joinpath("plot_consensus_tree.log"),
+# use rule plot_map_tree as plot_consensus_tree with:
+#     input:
+#         newick=phyc_file_mgr.consensus_newick,
+#         results_table=phyc_file_mgr.consensus_table,
+#     output:
+#         tree_plot=report(
+#             phyc_file_mgr.consensus_tree_plot,
+#             category="PhyClone",
+#             subcategory="Tree Plots",
+#             labels={"Estimate": "Consensus", "Type": "Tree plot"},
+#             ),
+    # log:
+    #     phyc_file_mgr.prog_log_dir.joinpath("plot_consensus_tree.log"),
 
 
 rule get_phyclone_version:

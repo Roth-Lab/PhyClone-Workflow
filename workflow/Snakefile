@@ -1,4 +1,5 @@
-from snakemake.io import report
+from snakemake.io import report, expand
+from snakemake.ioutils import branch
 from snakemake.utils import min_version, validate
 
 min_version("9.0")
@@ -17,17 +18,13 @@ pyvi_file_mgr = PyCloneFileManager(config_manager, "pyclone-vi")
 phyc_file_mgr = PhyCloneFileManager(config_manager, "phyclone")
 
 
-# pathvars:
-#     results=config["out_directory"]
-
-
-
 rule all:
     input:
-        phyc_file_mgr.trace_file,
-        phyc_file_mgr.get_phyclone_outputs(),
         phyc_file_mgr.version_file,
         pyvi_file_mgr.version_file,
+        expand(phyc_file_mgr.get_phyclone_out_file_list(), output_type=phyc_file_mgr.phyclone_output_types),
+        branch(phyc_file_mgr.make_topology_report, then=phyc_file_mgr.topology_report),
+
 
 
 rule correct_input:
