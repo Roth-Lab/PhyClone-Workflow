@@ -3,25 +3,25 @@ input_file: "resources/tracerx.tsv"
 out_directory: "results/test_run"
 
 pyclone-vi:
-  num_clusters: 100
-  density: "binomial"
-  restarts: 100
+  num_clusters: 40
+  density: "beta-binomial"
+  restarts: 200
   num_grid_points: 100
   num_threads: 10
   print_freq: 100
-  mix_weight_prior: 100.0
+  mix_weight_prior: 1000.0
   seed: null
   max_iters: 10000
   precision: 200.0
 
 phyclone:
-  burnin: 100
-  num_iters: 5000
+  burnin: 1000
+  num_iters: 10000
   print_freq: 100
   density: "beta-binomial"
   proposal: "semi-adapted"
-  num_chains: 4
-  num_particles: 100
+  num_chains: 10
+  num_particles: 200
   grid_size: 101
   precision: 400.0
   concentration_value: 1.0
