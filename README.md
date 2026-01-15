@@ -18,7 +18,7 @@ A [Snakemake](https://snakemake.readthedocs.io/en/stable/) pipeline that bundles
 -------
 # Dependencies
 * [conda](https://github.com/conda-forge/miniforge), version >24.7.1
-* [Snakemake](https://snakemake.readthedocs.io/en/stable/), version >=9.0
+* [Snakemake](https://snakemake.readthedocs.io/en/stable/), version >=9.4
 -------
 
 # Setup
@@ -36,7 +36,7 @@ This pipeline requires that [conda](https://github.com/conda-forge/miniforge) an
    ```
 3. Install [Snakemake](https://snakemake.readthedocs.io/en/stable/):
    ```
-   conda create -c conda-forge -c bioconda --name snakemake snakemake'>=9.0'
+   conda create -c conda-forge -c bioconda --name snakemake snakemake'>=9.4'
    ```
 
 -------
@@ -57,11 +57,13 @@ This pipeline requires that [conda](https://github.com/conda-forge/miniforge) an
 
 ## Configuration
 
+For a full description of all available pipeline options, please refer to the pipeline [schema](workflow/schemas/config.schema.yaml).
+
 1. Modify the configuration file, [config.yaml](config/config.yaml) to suit your dataset.
 2. The following configuration fields **must** be configured per experiment:
    * `input_file`: A valid filepath to the input file for the pipeline, the format of which can be found in both the [PyClone-VI](https://github.com/Roth-Lab/pyclone-vi#input-format) and [PhyClone](https://github.com/Roth-Lab/PhyClone#main-input-format) repositories.
-   * `experiment_name`: Name for the experiment (will form the experiment root folder, e.g. results/<experiment_name>)
-3. The default program options listed under `pyclone-vi` and `phyclone` in the configuration file should suit most cases. However, the following values may be of interest to adjust depending on the data being analysed and computing resources available:
+   * `out_directory`: Path to the desired output directory
+3. The default program options listed under `pyclone-vi` and `phyclone` in the configuration [schema](workflow/schemas/config.schema.yaml) should suit most cases. However, the following values may be of interest to adjust depending on the data being analysed and computing resources available:
    * `pyclone-vi` options of interest:
      * `num_threads`: Number of threads (compute cores) to use during inference.
      * `seed`: Can be used to seed the random number generator for reproducible results.
@@ -88,16 +90,16 @@ This pipeline requires that [conda](https://github.com/conda-forge/miniforge) an
    ```
 2. Run a dry-run of the pipeline to confirm the ruleset and outputs are as you expect:
    ```
-   snakemake --cores <number-of-CPU-cores-to-use> -n 
+   snakemake --cores <number-of-CPU-cores-to-use> --configfile <path/to/config-file> -n 
    ```
 3. Run the pipeline:
    ```
-   snakemake --cores <number-of-CPU-cores-to-use>
+   snakemake --cores <number-of-CPU-cores-to-use> --configfile <path/to/config-file>
    ```
 4. Following the pipeline run, you can additionally create an interactive visual HTML report that bundles together and reports on the pipeline results.
 To create this report, run:
     ```
-    snakemake --report report.zip
+    snakemake --configfile <path/to/config-file> --report <path/to/report.zip>
     ```
 ---------
 # Workflow Output
@@ -108,12 +110,12 @@ More on the contents of these output files can be found in the [PhyClone reposit
 
 ### Example workflow output folder structure:
 ```
-results/<experiment_name>/
+<output-directory>
 ├── benchmarks
 │   ├── phyclone
 │   │   ├── run_phyclone.benchmark.txt
-│   │   ├── write_consensus_results_phyclone.benchmark.txt
-│   │   ├── write_map_results_phyclone.benchmark.txt
+│   │   ├── write_Consensus_results_phyclone.benchmark.txt
+│   │   ├── write_MAP_results_phyclone.benchmark.txt
 │   │   └── write_phyclone_topology_archive_and_report.benchmark.txt
 │   └── pyclone-vi
 │       ├── run_pyclone_vi.benchmark.txt
@@ -124,37 +126,36 @@ results/<experiment_name>/
 │   │   └── correct_input.stdout.log
 │   ├── phyclone_logs
 │   │   ├── get_phyclone_version.log
-│   │   ├── run_phyclone.stderr.log
-│   │   ├── run_phyclone.stdout.log
-│   │   ├── write_consensus_results_phyclone.stderr.log
-│   │   ├── write_consensus_results_phyclone.stdout.log
-│   │   ├── write_map_results_phyclone.stderr.log
-│   │   ├── write_map_results_phyclone.stdout.log
-│   │   ├── write_phyclone_topology_archive_and_report.stderr.log
-│   │   └── write_phyclone_topology_archive_and_report.stdout.log
+│   │   ├── plot_Consensus_tree.log
+│   │   ├── plot_MAP_tree.log
+│   │   ├── run_phyclone.log
+│   │   ├── write_Consensus_results_phyclone.log
+│   │   ├── write_MAP_results_phyclone.log
+│   │   └── write_phyclone_topology_archive_and_report.log
 │   └── pyclone-vi_logs
 │       ├── get_pyclone_version.log
-│       ├── run_pyclone_vi.stderr.log
-│       ├── run_pyclone_vi.stdout.log
-│       ├── write_results_pyclone_vi.stderr.log
-│       └── write_results_pyclone_vi.stdout.log
+│       ├── run_pyclone_vi.log
+│       └── write_results_pyclone_vi.log
 └── pipeline_outputs
     ├── input
     │   ├── cleaned_input.tsv.gz
-    │   └── filtered_variants.tsv.gz
+    │   └── removed_variants.tsv.gz
     ├── phyclone
+    │   ├── Consensus
+    │   │   ├── Consensus_results_table.tsv.gz
+    │   │   ├── Consensus_sample_prevalence_table.tsv.gz
+    │   │   ├── Consensus_tree.nwk
+    │   │   └── Consensus_tree.svg
+    │   ├── MAP
+    │   │   ├── MAP_results_table.tsv.gz
+    │   │   ├── MAP_sample_prevalence_table.tsv.gz
+    │   │   ├── MAP_tree.nwk
+    │   │   └── MAP_tree.svg
     │   ├── phyclone.version.txt
-    │   ├── trace.pkl.gz
-    │   └── tree_outputs
-    │       ├── Consensus
-    │       │   ├── results_table.tsv.gz
-    │       │   └── tree.nwk
-    │       ├── MAP
-    │       │   ├── results_table.tsv.gz
-    │       │   └── tree.nwk
-    │       └── Topology_Report
-    │           ├── sampled_topologies.tar.gz
-    │           └── topology_report.tsv.gz
+    │   ├── Topology_Report
+    │   │   ├── sampled_topologies.tar.gz
+    │   │   └── topology_report.tsv.gz
+    │   └── trace.h5
     └── pyclone-vi
         ├── clusters.tsv.gz
         ├── pyclone-vi.version.txt
