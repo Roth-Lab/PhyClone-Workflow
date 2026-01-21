@@ -96,11 +96,19 @@ For a full description of all available pipeline options, please refer to the pi
    ```
    snakemake --cores <number-of-CPU-cores-to-use> --configfile <path/to/config-file>
    ```
-4. Following the pipeline run, you can additionally create an interactive visual HTML report that bundles together and reports on the pipeline results.
-To create this report, run:
+4. Following the pipeline run, you can additionally create an interactive visual HTML report that bundles together and reports on the pipeline results. 
+    
+    (Note: the report file must have the `.zip` extension)
+
+    To create this report archive, run:
     ```
     snakemake --configfile <path/to/config-file> --report <path/to/report.zip>
     ```
+
+Steps 3 and 4 can also be combined with a command like the following:
+```
+snakemake --cores <number-of-CPU-cores-to-use> --configfile <path/to/config-file> --report <path/to/report.zip> --report-after-run
+```
 ---------
 # Workflow Output
 
