@@ -137,7 +137,6 @@ class PhyCloneFileManager(ProgFileManager):
         else:
             return "--no-concentration-update"
 
-
     def _get_phyclone_output_types(self):
         output_props = self.prog_config.get("output_options", {})
 

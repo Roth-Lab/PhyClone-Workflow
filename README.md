@@ -48,9 +48,15 @@ This pipeline requires that [conda](https://github.com/conda-forge/miniforge) an
    cd path/to/project-workdir
    ```
 2. Clone the workflow repository through git:
-   ```
-   git clone --depth 1 https://github.com/Roth-Lab/PhyClone-Workflow.git
-   ```
+   - To clone the latest code: 
+      ```
+      git clone --depth 1 https://github.com/Roth-Lab/PhyClone-Workflow.git
+      ```
+   - To clone a specific [version](https://github.com/Roth-Lab/PhyClone-Workflow/releases) of the workflow:
+      ```
+      git clone --branch <version_tag> --depth 1 https://github.com/Roth-Lab/PhyClone-Workflow.git
+      ```
+     
 --------
 
 # Usage
