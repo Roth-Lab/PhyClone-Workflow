@@ -19,6 +19,7 @@ properties:
   pyclone-vi:
     type: object
     description: PyClone-VI run parameters
+    default: {}
     properties:
       num_clusters:
         type: integer
@@ -50,7 +51,7 @@ properties:
         default: 1000.0
       seed:
         type: [integer, 'null']
-        default: 'null'
+        default: null
         minimum: 0
       max_iters:
         type: integer
@@ -63,6 +64,7 @@ properties:
   phyclone:
     type: object
     description: PhyClone run parameters
+    default: {}
     properties:
       burnin:
         type: integer
@@ -98,7 +100,7 @@ properties:
         minimum: 11
       seed:
         type: [integer, 'null']
-        default: 'null'
+        default: null
         minimum: 0
       precision:
         type: number
@@ -112,6 +114,7 @@ properties:
       outlier_modelling_options:
         type: object
         description: Outlier Modelling Options
+        default: {}
         properties:
           outlier_prob:
             type: number
@@ -129,9 +132,11 @@ properties:
       output_options:
         type: object
         description: PhyClone posterior estimation options
+        default: {}
         properties:
           map:
             type: object
+            default: {}
             properties:
               make_map_tree:
                 type: boolean
@@ -142,6 +147,7 @@ properties:
                 enum: [joint-likelihood, frequency]
           consensus:
             type: object
+            default: {}
             properties:
               make_consensus_tree:
                 type: boolean
@@ -157,26 +163,21 @@ properties:
                 maximum: 1.0
           topology_report:
             type: object
+            default: {}
             properties:
               make_topology_report:
                 type: boolean
                 default: true
               make_topology_archive:
                 type: boolean
-                default: true
+                default: false
               number_of_top_trees:
                 type: [integer, string]
-                default: "all"
+                default: all
                 minimum: 1
                 enum:
-                  - "all"
+                  - all
 
 required:
   - input_file
   - out_directory
-  - phyclone
-anyOf:
-  - required:
-      - previous_clustering
-  - required:
-      - pyclone-vi
