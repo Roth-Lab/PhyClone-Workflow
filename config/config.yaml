@@ -42,4 +42,4 @@ phyclone:
     topology_report:
       make_topology_report: true
       make_topology_archive: true
-      number_of_top_trees: -1
+      number_of_top_trees: "all"

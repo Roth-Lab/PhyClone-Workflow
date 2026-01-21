@@ -165,9 +165,11 @@ properties:
                 type: boolean
                 default: true
               number_of_top_trees:
-                type: integer
-                default: -1
-                minimum: -1
+                type: [integer, string]
+                default: "all"
+                minimum: 1
+                enum:
+                  - "all"
 
 required:
   - input_file

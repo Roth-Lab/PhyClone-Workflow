@@ -106,8 +106,8 @@ class PhyCloneFileManager(ProgFileManager):
         return self.run_dir.joinpath(output_type, file_name)
 
     def get_num_trees_in_topology_archive(self):
-        top_trees = self.topology_report_opts.get("number_of_top_trees", -1)
-        if top_trees == -1:
+        top_trees = self.topology_report_opts.get("number_of_top_trees", "all")
+        if top_trees == "all":
             return ""
         else:
             return "--top-trees {}".format(top_trees)
