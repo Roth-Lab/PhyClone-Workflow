@@ -10,7 +10,7 @@ rule run_pyclone_vi:
         pyvi_file_mgr.prog_log_dir.joinpath("run_pyclone_vi.log"),
     conda:
         "../envs/pyclone-vi.yaml"
-    threads: pyvi_file_mgr.prog_config.get("num_threads", 1)
+    threads: pyvi_file_mgr.prog_config["num_threads"]
     params:
         num_clusters=pyvi_file_mgr.prog_config["num_clusters"],
         density=pyvi_file_mgr.prog_config["density"],

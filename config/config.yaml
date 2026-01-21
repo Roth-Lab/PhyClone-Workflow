@@ -41,5 +41,5 @@ phyclone:
       consensus_threshold: 0.5
     topology_report:
       make_topology_report: true
-      make_topology_archive: true
+      make_topology_archive: false
       number_of_top_trees: "all"

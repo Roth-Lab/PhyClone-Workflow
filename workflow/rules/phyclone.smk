@@ -33,7 +33,7 @@ rule run_phyclone:
         phyc_file_mgr.prog_log_dir.joinpath("run_phyclone.log"),
     conda:
         "../envs/phyclone.yaml"
-    threads: phyc_file_mgr.prog_config.get("num_chains", 1)
+    threads: phyc_file_mgr.prog_config["num_chains"]
     group:
         "PhyClone-Run"
     shell:
@@ -46,15 +46,15 @@ rule run_phyclone:
         --density {params.density} \
         --num-iters {params.num_iters} \
         --proposal {params.proposal} \
-        {params.outlier_opts} \
         --grid-size {params.grid_size} \
         --print-freq {params.print} \
-        {params.seed} \
         --num-chains {threads} \
         --num-particles {params.num_particles} \
         --precision {params.precision} \
         --concentration-value {params.concentration_value} \
         --thin {params.thin} \
+        {params.outlier_opts} \
+        {params.seed} \
         {params.concentration_update} \
         {params.time}) >{log} 2>&1
         """
