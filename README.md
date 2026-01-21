@@ -18,7 +18,7 @@ A [Snakemake](https://snakemake.readthedocs.io/en/stable/) pipeline that bundles
 -------
 # Dependencies
 * [conda](https://github.com/conda-forge/miniforge), version >24.7.1
-* [Snakemake](https://snakemake.readthedocs.io/en/stable/), version >=9.4
+* [Snakemake](https://snakemake.readthedocs.io/en/stable/), version >=9.14.8
 -------
 
 # Setup
@@ -36,7 +36,7 @@ This pipeline requires that [conda](https://github.com/conda-forge/miniforge) an
    ```
 3. Install [Snakemake](https://snakemake.readthedocs.io/en/stable/):
    ```
-   conda create -c conda-forge -c bioconda --name snakemake snakemake'>=9.4'
+   conda create -c conda-forge -c bioconda --name snakemake snakemake'>=9.14.8'
    ```
 
 -------
