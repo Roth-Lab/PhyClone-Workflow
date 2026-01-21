@@ -123,6 +123,21 @@ class PhyCloneFileManager(ProgFileManager):
                 outlier_opts += " --high-loss-prob {}".format(outlier_modelling_options.get("high_loss_prob", 0.4))
             return outlier_opts
 
+    def get_time(self):
+        time_val = self.prog_config["max_time"]
+        if time_val:
+            return "--max-time {}".format(time_val)
+        else:
+            return ""
+
+    def get_concentration_update(self):
+        should_update = self.prog_config["concentration_update"]
+        if should_update:
+            return ""
+        else:
+            return "--no-concentration-update"
+
+
     def _get_phyclone_output_types(self):
         output_props = self.prog_config.get("output_options", {})
 

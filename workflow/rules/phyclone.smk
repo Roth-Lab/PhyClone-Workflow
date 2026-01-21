@@ -19,12 +19,14 @@ rule run_phyclone:
         proposal=phyc_file_mgr.prog_config["proposal"],
         print=phyc_file_mgr.prog_config["print_freq"],
         seed=phyc_file_mgr.get_seed(),
-        time=phyc_file_mgr.prog_config.get("time", ""),
+        time=phyc_file_mgr.get_time(),
         grid_size=phyc_file_mgr.prog_config["grid_size"],
         num_particles=phyc_file_mgr.prog_config["num_particles"],
         precision=phyc_file_mgr.prog_config["precision"],
         concentration_value=phyc_file_mgr.prog_config["concentration_value"],
         outlier_opts=phyc_file_mgr.get_outlier_options(),
+        thin=phyc_file_mgr.prog_config["thin"],
+        concentration_update=phyc_file_mgr.get_concentration_update(),
     benchmark:
         phyc_file_mgr.prog_benchmarks_dir.joinpath("run_phyclone.benchmark.txt")
     log:
@@ -52,6 +54,8 @@ rule run_phyclone:
         --num-particles {params.num_particles} \
         --precision {params.precision} \
         --concentration-value {params.concentration_value} \
+        --thin {params.thin} \
+        {params.concentration_update} \
         {params.time}) >{log} 2>&1
         """
 
