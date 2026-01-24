@@ -2,29 +2,38 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 description: Snakemake configuration file for PhyClone-Workflow
 type: object
 properties:
+
   input_file:
     type: string
     description: PyClone-VI formatted input data file
     minLength: 1
-  experiment_name:
+
+  out_directory:
     type: string
+    description: Path to the desired output directory
     minLength: 1
-    description: Name for the experiment (will form the experiment root folder, e.g. results/<experiment_name>)
+
+  previous_clustering:
+    type: string
+    description: Previously created variant clustering, must match the PhyClone cluster file format
+    minLength: 1
+
   pyclone-vi:
     type: object
     description: PyClone-VI run parameters
+    default: {}
     properties:
       num_clusters:
         type: integer
-        default: 100
+        default: 40
         minimum: 5
       density:
         type: string
-        default: binomial
+        default: beta-binomial
         enum: [binomial, beta-binomial]
       restarts:
         type: integer
-        default: 100
+        default: 200
         minimum: 1
       num_grid_points:
         type: integer
@@ -41,24 +50,27 @@ properties:
       mix_weight_prior:
         type: number
         minimum: 1.0
-        default: 100.0
+        default: 1000.0
       seed:
         type: [integer, 'null']
-        default: 'null'
+        default: null
         minimum: 0
       max_iters:
         type: integer
+        minimum: 1
         default: 10000
       precision:
         type: number
         default: 200.0
+
   phyclone:
     type: object
     description: PhyClone run parameters
+    default: {}
     properties:
       burnin:
         type: integer
-        default: 100
+        default: 1000
         minimum: 1
       num_iters:
         type: integer
@@ -82,7 +94,7 @@ properties:
         minimum: 1
       num_particles:
         type: integer
-        default: 100
+        default: 200
         minimum: 1
       grid_size:
         type: integer
@@ -90,7 +102,7 @@ properties:
         minimum: 11
       seed:
         type: [integer, 'null']
-        default: 'null'
+        default: null
         minimum: 0
       precision:
         type: number
@@ -98,17 +110,30 @@ properties:
       concentration_value:
         type: number
         default: 1.0
+      concentration_update:
+        type: boolean
+        default: true
+      thin:
+        type: integer
+        default: 1
+        minimum: 1
+      max_time:
+        type: [number, 'null']
+        default: null
+        minimum: 1.0
       enable_outlier_modelling:
         type: boolean
         default: true
       outlier_modelling_options:
         type: object
         description: Outlier Modelling Options
+        default: {}
         properties:
           outlier_prob:
             type: number
             default: 0.0001
             minimum: 0.0
+            maximum: 1.0
           assign_loss_prob:
             type: boolean
             default: true
@@ -116,16 +141,15 @@ properties:
             type: number
             default: 0.4
             minimum: 0.0
-          low_loss_prob:
-            type: number
-            default: 0.0001
-            minimum: 0.0
+            maximum: 1.0
       output_options:
         type: object
         description: PhyClone posterior estimation options
+        default: {}
         properties:
           map:
             type: object
+            default: {}
             properties:
               make_map_tree:
                 type: boolean
@@ -136,6 +160,7 @@ properties:
                 enum: [joint-likelihood, frequency]
           consensus:
             type: object
+            default: {}
             properties:
               make_consensus_tree:
                 type: boolean
@@ -147,23 +172,25 @@ properties:
               consensus_threshold:
                 type: number
                 default: 0.5
-                minimum: 0.0
+                minimum: 0.01
+                maximum: 1.0
           topology_report:
             type: object
+            default: {}
             properties:
               make_topology_report:
                 type: boolean
                 default: true
               make_topology_archive:
                 type: boolean
-                default: true
+                default: false
               number_of_top_trees:
-                type: integer
-                default: -1
-                minimum: -1
+                type: [integer, string]
+                default: all
+                minimum: 1
+                enum:
+                  - all
 
 required:
   - input_file
-  - experiment_name
-  - pyclone-vi
-  - phyclone
+  - out_directory

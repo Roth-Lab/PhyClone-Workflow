@@ -1,7 +1,8 @@
-from snakemake.io import report
+from snakemake.io import report, expand
+from snakemake.ioutils import branch
 from snakemake.utils import min_version, validate
 
-min_version("9.0")
+min_version("9.14.8")
 
 validate(config, "schemas/config.schema.yaml")
 
@@ -19,10 +20,11 @@ phyc_file_mgr = PhyCloneFileManager(config_manager, "phyclone")
 
 rule all:
     input:
-        phyc_file_mgr.trace_file,
-        phyc_file_mgr.get_phyclone_outputs(),
         phyc_file_mgr.version_file,
         pyvi_file_mgr.version_file,
+        expand(phyc_file_mgr.get_phyclone_out_file_list(), output_type=phyc_file_mgr.phyclone_output_types),
+        branch(phyc_file_mgr.make_topology_report, then=phyc_file_mgr.topology_report, otherwise=[]),
+        branch(phyc_file_mgr.make_topology_archive, then=phyc_file_mgr.topology_archive, otherwise=[]),
 
 
 rule correct_input:
@@ -36,10 +38,10 @@ rule correct_input:
             labels={"Type": "Pre-processed input data"},
         ),
         filtered=report(
-            config_manager.input_dir.joinpath("filtered_variants.tsv.gz"),
+            config_manager.input_dir.joinpath("removed_variants.tsv.gz"),
             caption="report/filtered_variants.rst",
             category="Input Processing",
-            labels={"Type": "Filtered variants"},
+            labels={"Type": "Removed variants"},
         ),
     log:
         stdout=config_manager.snakefile_logdir.joinpath("correct_input.stdout.log"),

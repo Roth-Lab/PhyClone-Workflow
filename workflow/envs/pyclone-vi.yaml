@@ -2,4 +2,4 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - pyclone-vi
+  - pyclone-vi=0.2.*

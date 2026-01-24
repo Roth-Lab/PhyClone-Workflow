@@ -7,11 +7,10 @@ rule run_pyclone_vi:
     benchmark:
         pyvi_file_mgr.prog_benchmarks_dir.joinpath("run_pyclone_vi.benchmark.txt")
     log:
-        stdout=pyvi_file_mgr.prog_log_dir.joinpath("run_pyclone_vi.stdout.log"),
-        stderr=pyvi_file_mgr.prog_log_dir.joinpath("run_pyclone_vi.stderr.log"),
+        pyvi_file_mgr.prog_log_dir.joinpath("run_pyclone_vi.log"),
     conda:
         "../envs/pyclone-vi.yaml"
-    threads: pyvi_file_mgr.prog_config.get("num_threads", 1)
+    threads: pyvi_file_mgr.prog_config["num_threads"]
     params:
         num_clusters=pyvi_file_mgr.prog_config["num_clusters"],
         density=pyvi_file_mgr.prog_config["density"],
@@ -26,7 +25,7 @@ rule run_pyclone_vi:
         "PyClone-VI-Run"
     shell:
         """
-        pyclone-vi fit \
+        (pyclone-vi fit \
         -i {input.data_file} \
         -o {output.trace} \
         --num-clusters {params.num_clusters} \
@@ -38,7 +37,7 @@ rule run_pyclone_vi:
         --max-iters {params.max_iters} \
         --precision {params.precision} \
         {params.seed} \
-        --print-freq {params.print} > {log.stdout} 2> {log.stderr}
+        --print-freq {params.print}) >{log} 2>&1
         """
 
 
@@ -54,14 +53,13 @@ rule write_results_pyclone_vi:
     benchmark:
         pyvi_file_mgr.prog_benchmarks_dir.joinpath("write_results_pyclone_vi.benchmark.txt")
     log:
-        stdout=pyvi_file_mgr.prog_log_dir.joinpath("write_results_pyclone_vi.stdout.log"),
-        stderr=pyvi_file_mgr.prog_log_dir.joinpath("write_results_pyclone_vi.stderr.log"),
+        pyvi_file_mgr.prog_log_dir.joinpath("write_results_pyclone_vi.log"),
     conda:
         "../envs/pyclone-vi.yaml"
     group:
         "PyClone-VI-Run"
     shell:
-        "pyclone-vi write-results-file -i {input.trace} -o {output.clusters_file} -c > {log.stdout} 2> {log.stderr}"
+        "(pyclone-vi write-results-file -i {input.trace} -o {output.clusters_file} -c) >{log} 2>&1"
 
 
 rule get_pyclone_version:

@@ -104,7 +104,7 @@ def load_df(file_path):
 
 
 if __name__ == "__main__":
-    with open(snakemake.log["stdout"], "w") as out_log, open(snakemake.log["stderr"], "w") as err_log:
-        sys.stderr = err_log
-        sys.stdout = out_log
-        removal_check(snakemake.input["raw"], snakemake.output["corrected"], snakemake.output["filtered"])
+    sys.stdout = open(snakemake.log["stdout"], "w")
+    sys.stderr = open(snakemake.log["stderr"], "w")
+
+    removal_check(snakemake.input["raw"], snakemake.output["corrected"], snakemake.output["filtered"])
